@@ -5,7 +5,7 @@ export const createLLM = (temperature = 0) => {
   const apiKey = env.OPENROUTER_API_KEY;
 
   return new ChatOpenAI({
-    modelName: "openai/gpt-4o-mini",
+    modelName: "google/gemma-4-26b-a4b-it:free",
     temperature,
     apiKey: apiKey,
     openAIApiKey: apiKey,
