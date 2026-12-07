@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Send, User, Bot, Sparkles, Library, ExternalLink, Copy, Check, Trash2, History, Plus, MessageSquare } from "lucide-react";
+import { Send, User, Bot, Sparkles, Library, ExternalLink, Copy, Check, Trash2, History, Plus, MessageSquare, Cpu, ChevronDown } from "lucide-react";
 import { SourceModal } from "./SourceModal";
 
 import ReactMarkdown from "react-markdown";
@@ -15,6 +15,7 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
+  nodeTrace?: string[];
 }
 
 interface ChatAreaProps {
@@ -47,6 +48,7 @@ export function ChatArea({
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [selectedSources, setSelectedSources] = useState<string[] | null>(null);
   const [showHistoryDropdown, setShowHistoryDropdown] = useState(false);
+  const [expandedTraceIndex, setExpandedTraceIndex] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -229,6 +231,34 @@ export function ChatArea({
                   </div>
                 ) : (
                   <p className="whitespace-pre-line font-normal leading-relaxed">{msg.content}</p>
+                )}
+
+                {/* Agent Execution Trace Toggle */}
+                {msg.role === "assistant" && msg.nodeTrace && msg.nodeTrace.length > 0 && (
+                  <div className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-[#222b3e]/60">
+                    <button
+                      onClick={() => setExpandedTraceIndex(expandedTraceIndex === i ? null : i)}
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg neu-pressed text-[10px] md:text-[11px] text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-mono transition-all cursor-pointer"
+                    >
+                      <Cpu className="w-3 h-3 text-indigo-500" />
+                      <span>Agent Steps ({msg.nodeTrace.length})</span>
+                      <ChevronDown className={`w-3 h-3 transition-transform ${expandedTraceIndex === i ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {expandedTraceIndex === i && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-slate-900 border border-indigo-500/30 text-[11px] font-mono text-indigo-200 space-y-1 shadow-inner">
+                        <div className="text-[10px] uppercase tracking-wider text-indigo-400 font-bold mb-1">
+                          LangGraph Execution Trace
+                        </div>
+                        {msg.nodeTrace.map((trace, tIdx) => (
+                          <div key={tIdx} className="flex items-start gap-1.5 leading-tight">
+                            <span className="text-indigo-400 font-bold">›</span>
+                            <span>{trace}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
 
                 {/* Actions Bar for Assistant Message */}

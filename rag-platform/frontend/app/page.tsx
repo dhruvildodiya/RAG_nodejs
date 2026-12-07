@@ -17,6 +17,7 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
+  nodeTrace?: string[];
 }
 
 export default function Home() {
@@ -200,6 +201,7 @@ export default function Home() {
           role: "assistant",
           content: res.data.answer,
           sources: res.data.sources,
+          nodeTrace: res.data.nodeTrace,
         },
       ]);
     } catch (error: any) {
